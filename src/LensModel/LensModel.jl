@@ -1471,7 +1471,7 @@ end
 """
     predict_image(jld2_file::JLD2.JLDFile, θx::T, θy::T, z_s::Real; 
                   unit::Symbol     = :RA_DEC,
-                  burn_in::Real = 0.2) where T <: Union{Real, Vector{Float64}}
+                  burn_in::Real = 0.2) where T <: Union{Real, Vector{<:Real}}
 Predict counter-image positions, magnifications and time delays based on the best-fit lens model.
 The function can take either a single observed image or multiple observed images of the same system.
 If multiple images are provided then the function will calculate the barycentric source position and

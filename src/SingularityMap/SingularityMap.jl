@@ -201,7 +201,7 @@ end
                   adis::Real    = 1.0,
                   buffer::Int64 = 10,
                   A4::Bool      = false,
-                  D4::Bool      = false) where T<:Matrix{Float64}
+                  D4::Bool      = false) where T<:Matrix{<:Real}
 Calculate singularity map from precomputed deformation tensor.
 
 # Arguments
@@ -250,7 +250,7 @@ end
               adis:: Real         = 1.0,
               buffer::Int64       = 10,
               A4::Bool            = false,
-              D4::Bool            = false) where T<:Matrix{Float64}
+              D4::Bool            = false) where T<:Matrix{<:Real}
 Calculate singularity map for a given lens model.
 
 # Arguments

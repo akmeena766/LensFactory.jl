@@ -18,9 +18,6 @@ sampling:
       n_runs: 1
       save_runs: true
       save_path: ./
-      refine: false
-      refine_rounds: 0
-      refine_factor: 0
     LBFGS:
       iterations: 10000
       tolerence: 1.0E-6

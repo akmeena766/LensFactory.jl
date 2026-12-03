@@ -12,7 +12,11 @@ end
 # Internal function: Turns the user-facing `param_indices` argument into a concrete vector of
 # integer positions into `free_parameter_names` (i.e., the third dimension of `chains`).
 function _resolve_param_indices(free_parameter_names::AbstractVector{Tuple{Symbol, Symbol}}, 
-                                param_ids::Union{Nothing, Symbol, AbstractVector{Symbol}, AbstractVector{Int64}, AbstractVector{Tuple{Symbol, Symbol}}})
+                                param_ids::Union{Nothing, 
+                                                 Symbol, 
+                                                 AbstractVector{Symbol}, 
+                                                 AbstractVector{Int64}, 
+                                                 AbstractVector{Tuple{Symbol, Symbol}}})
    # Get total number of free parameters
    n_total = length(free_parameter_names)
    
@@ -149,9 +153,13 @@ Generates a corner plot for the given MCMC chains and log-likelihood values.
 - A Makie figure object containing the corner plot.
 """
 function LensFactory.LensModel.plot_corner(chains, logL; 
-                                           free_parameter_names = nothing,
-                                           plot_parameters      = nothing,
-                                           burn_in::Real     = 0.2,
+                                           free_parameter_names::Vector{Tuple{Symbol, Symbol}},
+                                           plot_parameters::Union{Nothing, 
+                                                                  Symbol, 
+                                                                  AbstractVector{Symbol}, 
+                                                                  AbstractVector{Int64}, 
+                                                                  AbstractVector{Tuple{Symbol, Symbol}}} = nothing,
+                                           burn_in::Real        = 0.2,
                                            thin::Int64          = 100,
                                            save_plot::Bool      = true,
                                            plot_name::String    = "./corner.png",
