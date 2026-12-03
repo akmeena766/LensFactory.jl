@@ -1559,9 +1559,9 @@ function predict_image(data_jld2::JLD2.JLDFile, θx::T, θy::T, z_s::Real;
       β_model, _, _ = Likelihood._weighted_position(β_ind, A, ones(n_obs), ones(n_obs), zeros(n_obs), n_obs)
       βx_model, βy_model = β_model
    else
-      αx, αy = Lenses.get_deflection(best_model, θx_arcsec, θy_arcsec)
-      βx_model = θx_arcsec - adis * αx
-      βy_model = θy_arcsec - adis * αy
+      αx, αy = Lenses.get_deflection(best_model, θx_arcsec[1], θy_arcsec[1])
+      βx_model = θx_arcsec[1] - adis * αx
+      βy_model = θy_arcsec[1] - adis * αy
    end
 
    # Get predicted image positions
