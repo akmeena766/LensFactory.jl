@@ -327,7 +327,7 @@ end
 - `ax`: The axis object of the plot for further customization.
 """
 function LensFactory.Lenses.plot_surface_density(lens::Lenses.AbstractLens, θx::Matrix{<:RV}, θy::Matrix{<:RV}, adis::Real; 
-                              D_d::Real               = NaN,
+                              D_d::Real,
                               unit::Symbol               = :kg_m2,
                               figure_size::NTuple{2, RV} = (500, 400),
                               heatmap_kws::NamedTuple    = (colormap=:cubehelix, colorrange=(0, 6)),

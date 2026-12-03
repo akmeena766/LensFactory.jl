@@ -65,12 +65,15 @@
 
    @testset "plot_surface_density initializes a figure" begin
       # `:convergence` avoids needing a critical-surface-density calibration.
-      fig, ax = Lenses.plot_surface_density(lens, θx, θy, adis; unit = :convergence)
+      fig, ax = Lenses.plot_surface_density(lens, θx, θy, adis; 
+                                            D_d  = 1, 
+                                            unit = :convergence)
       @test fig isa Makie.Figure
       @test ax  isa Makie.Axis
 
       # Same call with contours overlaid.
       fig2, ax2 = Lenses.plot_surface_density(lens, θx, θy, adis;
+                                              D_d  = 1.0,
                                               unit = :convergence, 
                                               plot_contour = true)
       @test fig2 isa Makie.Figure

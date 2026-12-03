@@ -484,7 +484,7 @@ RTOL_RHOC  = 1.0e-6
       # adis(z_s) -> ~0.8501 as z_s -> 100 (its supremum on the search domain),
       # so a target of 1.0 can never be bracketed and the bisection must run out
       # of iterations and raise an error.
-      @test_throws ErrorException adis2zs(flat_lcdm, 0.5, 1.0; max_iter=50)
+      @test_throws ArgumentError adis2zs(flat_lcdm, 0.5, 1.0)
 
       # zs2adis / adis2zs are mutual inverses: for any cosmology and any lens,
       # feeding zs2adis's output back through adis2zs must recover the source
@@ -507,6 +507,6 @@ RTOL_RHOC  = 1.0e-6
       # adis(z_s) -> ~0.8501 as z_s -> 100 (its supremum on the search domain),
       # so a target of 1.0 can never be bracketed and the bisection must run out
       # of iterations and raise an error.
-      @test_throws ErrorException adis2zs(flat_lcdm, 0.5, 1.0; max_iter=50)
+      @test_throws ArgumentError adis2zs(flat_lcdm, 0.5, 1.0)
    end
 end

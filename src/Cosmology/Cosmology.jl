@@ -651,20 +651,29 @@ Calculate the source redshift (``z_s``) from the distance ratio (``a_{\\rm dis}`
 - `adis`     : Distance ratio, ``a_{\\rm dis}``.
 
 # Keyword Arguments
-- `max_iter = 10000`: Maximum number of iterations.
-- `tol      = 1E-6` : Tolerance for the root finding algorithm.
+- `iterations = 10000`: Maximum number of iterations.
+- `tolerance  = 1E-6` : Tolerance for the root finding algorithm.
 
 # Returns
 - `z_s`    : Redshift of the source.
 """
 function adis2zs(cosmology::AbstractCosmology, z_d::Real, adis::Real; 
-                 max_iter::Int64 = 10000, 
-                 tol::Real       = 1E-6)
+                 iterations::Int64 = 10000, 
+                 tolerance::Real   = 1E-6)
    # Source low and high redshift bounds
    z_l = z_d + 1E-6
-   z_u = 100.0
+   z_u = 1000.0
 
-   for _ in 1:max_iter
+   # Comoving radial distance to the lens (same for every iteration)
+   χ_d = comoving_distance_radial(cosmology, 0.0, z_d)
+
+   # Check that the target is reachable inside [z_l, z_u]
+   adis_max = zs2adis(cosmology, z_d, z_u; dC=χ_d)
+   if !(0.0 < adis <= adis_max)
+      throw(ArgumentError("adis = $adis is outside the valid range (0, $adis_max] for z_d = $z_d."))
+   end
+
+   for _ in 1:iterations
       # Get the middle redshift
       z_m = (z_l + z_u) / 2.0
 
@@ -672,7 +681,7 @@ function adis2zs(cosmology::AbstractCosmology, z_d::Real, adis::Real;
       adis_m = angular_diameter_distance(cosmology, z_d, z_m) / angular_diameter_distance(cosmology, 0.0, z_m)
 
       # Check if the middle redsfhit adis is close to the target adis
-      if abs(adis_m - adis) < tol
+      if abs(adis_m - adis) < tolerance
          return z_m
       end
 

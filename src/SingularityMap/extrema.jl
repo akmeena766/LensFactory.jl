@@ -141,6 +141,11 @@ function _maxima!(nmax::Int64, rmax::T, e1::T, nex::Int64, rex::T) where T <: Ma
       end
    end
 
+   # No maximum found
+   if ntemp == 0
+      return 0
+   end
+
    i = 1
    nmax = 1
    for l in 1:2
@@ -207,6 +212,11 @@ function _minima!(nmin::Int64, rmin::T, e1::T, nex::Int64, rex::T) where T <: Ma
       end
    end
 
+   # No minimum found
+   if ntemp == 0
+      return 0
+   end
+   
    i = 1
    nmin = 1
    for l in 1:2
