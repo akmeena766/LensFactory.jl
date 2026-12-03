@@ -333,7 +333,7 @@ function get_best_seeds(model::ModelConfig, results::Vector{@NamedTuple{θ::Vect
    # Free parameters (for the prior ranges)
    fps = LensModelUtils.free_parameters(model)
 
-   # Get unique seeds
+   # Get seeds around best solutions
    seeds = Vector{Vector{Float64}}(undef, n_walkers)
    for w in 1:n_walkers
       θ = similar(θ_best)
