@@ -638,7 +638,8 @@ function get_magnification_source(cosmology::Cosmology.AbstractCosmology, lens::
 
    # Pixel size
    nx, ny = size(θx)
-   pixel_h = abs(θx[2, 1] - θx[1, 1])
+   pixel_hx = abs(θx[2, 1] - θx[1, 1])
+   pixel_hy = abs(θy[1, 2] - θy[1, 1])
 
    # Area per pixel in the image plane
    area_per_ray = 1.0 / rays_per_pixel
@@ -659,8 +660,8 @@ function get_magnification_source(cosmology::Cosmology.AbstractCosmology, lens::
             βy = PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], θy) - PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], ψy)
 
             # Get the corresponding pixel values
-            βx_p = Lenses._to_pixel(βx/pixel_h + 0.5*nx + 0.5)
-            βy_p = Lenses._to_pixel(βy/pixel_h + 0.5*ny + 0.5)
+            βx_p = Lenses._to_pixel((βx - θx[1, 1]) / pixel_hx + 1)
+            βy_p = Lenses._to_pixel((βy - θy[1, 1]) / pixel_hy + 1)
 
             # make sure pixel position is within bounds
             if (1 <= βx_p <= nx) && (1 <= βy_p <= ny)
@@ -799,7 +800,8 @@ function get_image(cosmology::Cosmology.AbstractCosmology,
 
    # Grid size
    nx, ny = size(θx)
-   pixel_h = abs(θx[2, 1] - θx[1, 1])
+   pixel_hx = abs(θx[2, 1] - θx[1, 1])
+   pixel_hy = abs(θy[1, 2] - θy[1, 1])
 
    βx = 0.0
    βy = 0.0
@@ -816,8 +818,8 @@ function get_image(cosmology::Cosmology.AbstractCosmology,
          βy = θy[i, j] - ψy[i, j]
 
          # Get pixel position from radians
-         pixel_x = Lenses._to_pixel(βx / pixel_h + 0.5*nx + 0.5)
-         pixel_y = Lenses._to_pixel(βy / pixel_h + 0.5*ny + 0.5)
+         pixel_x = Lenses._to_pixel((βx - θx[1, 1]) / pixel_hx + 1)
+         pixel_y = Lenses._to_pixel((βy - θy[1, 1]) / pixel_hy + 1)
 
          # make sure pixel position is within bounds
          if (1 <= pixel_x <= nx) && (1 <= pixel_y <= ny)
