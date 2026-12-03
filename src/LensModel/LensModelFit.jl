@@ -325,7 +325,7 @@ end
 # --------------------------------------------------------------------------------------------------
 # Run MCMC
 # --------------------------------------------------------------------------------------------------
-function get_best_seeds(results::Vector{@NamedTuple{θ::Vector{Float64}, f::Float64}}, n_walkers::Int64, tol::Real=1E-2)
+function get_best_seeds(model::ModelConfig, results::Vector{@NamedTuple{θ::Vector{Float64}, f::Float64}}, n_walkers::Int64; jitter::Real=1E-3)
    # Best solution (highest log-posterior)
    _, i_best = findmax(r -> r.f, results)
    θ_best = results[i_best].θ
