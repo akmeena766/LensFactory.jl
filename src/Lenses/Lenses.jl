@@ -695,7 +695,7 @@ function get_magnification_source(lens::AbstractLens, θx::T, θy::T, adis::Real
    # Pixel size
    nx, ny = size(θx)
    pixel_hx = abs(θx[2, 1] - θx[1, 1])
-   pixel_hy = abs(θx[1, 2] - θx[1, 1])
+   pixel_hy = abs(θy[1, 2] - θy[1, 1])
 
    # Area per pixel in the image plane
    area_per_ray = 1.0 / rays_per_pixel
@@ -871,7 +871,7 @@ function get_image(lens::AbstractLens, θx::T, θy::T, adis::Real, β::T) where 
    # Grid size
    nx, ny = size(θx)
    pixel_hx = abs(θx[2, 1] - θx[1, 1])
-   pixel_hy = abs(θx[1, 2] - θx[1, 1])
+   pixel_hy = abs(θy[1, 2] - θy[1, 1])
 
    βx = 0.0
    βy = 0.0
