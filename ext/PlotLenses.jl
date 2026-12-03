@@ -312,7 +312,7 @@ end
 - `adis::Real` -- Distance ratio ``(D_{ds}/D_s)`` for the lens system
 
 # Keyword arguments
-- `D_d::Real = NaN` -- Angular diameter distance to the lens (required if `unit != :convergence`)
+- `D_d::Union{Real, Nothing} = nothing` -- Angular diameter distance to the lens (required if `unit != :convergence`)
 - `unit::Symbol = :kg_m2` -- Unit for surface density. Options are :convergence, :kg_m2, :msun_pc2, :msun_arcsec2
 - `figure_size::NTuple{2, RV} = (500, 400)`
 - `heatmap_kws::NamedTuple = (colormap=:cubehelix, colorrange=(0, 6))`
@@ -327,7 +327,7 @@ end
 - `ax`: The axis object of the plot for further customization.
 """
 function LensFactory.Lenses.plot_surface_density(lens::Lenses.AbstractLens, θx::Matrix{<:RV}, θy::Matrix{<:RV}, adis::Real; 
-                              D_d::Union{Nothing, Real}  = NaN,
+                              D_d::Union{Nothing, Real}  = nothing,
                               unit::Symbol               = :kg_m2,
                               figure_size::NTuple{2, RV} = (500, 400),
                               heatmap_kws::NamedTuple    = (colormap=:cubehelix, colorrange=(0, 6)),
