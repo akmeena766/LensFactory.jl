@@ -325,7 +325,7 @@ end
 # --------------------------------------------------------------------------------------------------
 # Run MCMC
 # --------------------------------------------------------------------------------------------------
-function get_unique_seeds(results::Vector{@NamedTuple{θ::Vector{Float64}, f::Float64}}, n_walkers::Int64, tol::Real=1E-2)
+function get_best_seeds(results::Vector{@NamedTuple{θ::Vector{Float64}, f::Float64}}, n_walkers::Int64, tol::Real=1E-2)
    # Best solution (highest log-posterior)
    _, i_best = findmax(r -> r.f, results)
    θ_best = results[i_best].θ
@@ -352,24 +352,6 @@ function get_unique_seeds(results::Vector{@NamedTuple{θ::Vector{Float64}, f::Fl
    return seeds
 end
 
-function get_best_seeds(results::Vector{@NamedTuple{θ::Vector{Float64}, f::Float64}}, n_walkers::Int64; jitter::Real=0.001)
-   # Sort by log-posterior (highest/best first)
-   # results should be a vector of structs/objects with .θ and .f (log-posterior)
-   sorted_res = sort(results, by = x -> x.f, rev = true)
- 
-   n_params = length(sorted_res[1].θ)
-    
-    # Create seeds by adding a tiny amount of Gaussian noise to the best solution.
-    # We use relative jitter (jitter * best_theta) so that parameters with 
-    # large absolute values (like v_d ≈ 250) get scaled appropriately.
-    seeds = [
-        sorted_res[1].θ .+ (jitter .* abs.(sorted_res[1].θ) .* randn(n_params)) 
-        for _ in 1:n_walkers
-    ]
-    
-    return seeds
-end
-
 
 function run_mcmc(model::ModelConfig, mcmc_config::AIESConfig, param_ref::Dict{Tuple{Symbol,Symbol}, <:Real}, θ_start::Vector{Vector{Float64}}, verbose::Bool)
    return AIES.aies_runner(x -> log_posterior(model, x, param_ref), θ_start, mcmc_config.n_steps; verbose=verbose, a=mcmc_config.a)
@@ -388,7 +370,7 @@ function run_mcmc(model::ModelConfig, param_ref::Dict{Tuple{Symbol,Symbol}, <:Re
    n_walkers = mcmc.MCMCKeys.n_walkers
    seeds = []
    if θ_start !== nothing
-      seeds = get_best_seeds(θ_start, n_walkers)
+      seeds = get_best_seeds(model, θ_start, n_walkers)
    else
       seeds = [LensModelUtils.θ_random(model) for _ in 1:n_walkers]
    end
