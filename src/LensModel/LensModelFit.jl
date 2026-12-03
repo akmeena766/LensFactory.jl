@@ -326,40 +326,29 @@ end
 # Run MCMC
 # --------------------------------------------------------------------------------------------------
 function get_unique_seeds(results::Vector{@NamedTuple{θ::Vector{Float64}, f::Float64}}, n_walkers::Int64, tol::Real=1E-2)
-   # Sort by log-posterior (highest/best first)
-   # results should be a vector of structs/objects with .θ and .f (log-posterior)
-   sorted_res = sort(results, by = x -> x.f, rev = true)
+   # Best solution (highest log-posterior)
+   _, i_best = findmax(r -> r.f, results)
+   θ_best = results[i_best].θ
 
-   # Start with the absolute best
-   seeds = [sorted_res[1].θ]
+   # Free parameters (for the prior ranges)
+   fps = LensModelUtils.free_parameters(model)
 
-   # Add unique seeds
-   for i in eachindex(sorted_res)[2:end]
-      # Get current result
-      current_θ = sorted_res[i].θ
+   # Get unique seeds
+   seeds = Vector{Vector{Float64}}(undef, n_walkers)
+   for w in 1:n_walkers
+      θ = similar(θ_best)
+      for (i, p) in enumerate(fps)
+         σ = jitter * (p.upper - p.lower)
 
-      # Check if this result is far enough away from existing seeds
-      is_distinct = all(seeds) do s
-         rel_diff = abs.(current_θ .- s) ./ (max.(abs.(s), abs.(current_θ)) .+ 1e-8)
-         return any(rel_diff .> tol) 
+         # Redraw until the value is inside the prior range
+         x = θ_best[i] + σ * randn()
+         while x < p.lower || x > p.upper
+            x = θ_best[i] + σ * randn()
+         end
+         θ[i] = x
       end
-        
-      if is_distinct
-         push!(seeds, current_θ)
-      end
-
-      # Exit if we have reached the required number of chains
-      if length(seeds) >= n_walkers
-         break
-      end
+      seeds[w] = θ
    end
-
-   # Jitter fill if we are short on unique peaks
-   while length(seeds) < n_walkers
-      push!(seeds, seeds[1] .+ (abs.(seeds[1]) .* 1e-3 .+ 1e-5) .* randn(length(seeds[1])))
-   end
-
-   # Return unique seeds
    return seeds
 end
 
@@ -381,9 +370,11 @@ function get_best_seeds(results::Vector{@NamedTuple{θ::Vector{Float64}, f::Floa
     return seeds
 end
 
+
 function run_mcmc(model::ModelConfig, mcmc_config::AIESConfig, param_ref::Dict{Tuple{Symbol,Symbol}, <:Real}, θ_start::Vector{Vector{Float64}}, verbose::Bool)
    return AIES.aies_runner(x -> log_posterior(model, x, param_ref), θ_start, mcmc_config.n_steps; verbose=verbose, a=mcmc_config.a)
 end
+
 
 function run_mcmc(model::ModelConfig, param_ref::Dict{Tuple{Symbol,Symbol}, <:Real}, θ_start::Union{Nothing, Vector{@NamedTuple{θ::Vector{Float64}, f::Float64}}}, verbose::Bool)   
    if verbose
