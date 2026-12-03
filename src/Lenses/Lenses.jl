@@ -727,7 +727,7 @@ function get_magnification_source(lens::AbstractLens, θx::T, θy::T, adis::Real
 
             # Get the corresponding pixel values
             βx_p = _to_pixel((βx - θx[1, 1]) / pixel_hx + 1)
-            βy_p = _to_pixel((βx - θx[1, 1]) / pixel_hy + 1)
+            βy_p = _to_pixel((βy - θy[1, 1]) / pixel_hy + 1)
 
             # make sure pixel position is within bounds
             if (1 <= βx_p <= nx) && (1 <= βy_p <= ny)
@@ -889,7 +889,7 @@ function get_image(lens::AbstractLens, θx::T, θy::T, adis::Real, β::T) where 
 
          # Get the corresponding pixel values
          pixel_x = _to_pixel((βx - θx[1, 1]) / pixel_hx + 1)
-         pixel_y = _to_pixel((βx - θx[1, 1]) / pixel_hy + 1)
+         pixel_y = _to_pixel((βy - θy[1, 1]) / pixel_hy + 1)
 
          # make sure pixel position is within bounds
          if (1 <= pixel_x <= nx) && (1 <= pixel_y <= ny)
