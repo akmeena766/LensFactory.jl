@@ -327,7 +327,7 @@ end
 - `ax`: The axis object of the plot for further customization.
 """
 function LensFactory.Lenses.plot_surface_density(lens::Lenses.AbstractLens, θx::Matrix{<:RV}, θy::Matrix{<:RV}, adis::Real; 
-                              D_d::Real,
+                              D_d::Union{Nothing, Real}  = NaN,
                               unit::Symbol               = :kg_m2,
                               figure_size::NTuple{2, RV} = (500, 400),
                               heatmap_kws::NamedTuple    = (colormap=:cubehelix, colorrange=(0, 6)),
@@ -357,6 +357,9 @@ function LensFactory.Lenses.plot_surface_density(lens::Lenses.AbstractLens, θx:
    if unit == :convergence
       Σ_cr = 1.0
    else
+      if D_d === nothing
+         throw(ArgumentError("D_d is required for unit = :$unit."))
+      end
       Σ_cr = Lenses.get_critical_density(D_d, adis; unit=unit)
    end
 

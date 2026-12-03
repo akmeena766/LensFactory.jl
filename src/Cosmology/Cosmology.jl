@@ -641,8 +641,8 @@ end
 
 """
     adis2zs(cosmology::AbstractCosmology, z_d::Real, adis::Real; 
-            max_iter::Int64 = 10000, 
-            tol::Float64    = 1E-6) --> Real
+            iterations::Int64  = 10000, 
+            tolerance::Real    = 1E-6) --> Real
 Calculate the source redshift (``z_s``) from the distance ratio (``a_{\\rm dis}``), using Bi-section method.
 
 # Arguments
