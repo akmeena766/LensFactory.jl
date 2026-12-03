@@ -1529,7 +1529,7 @@ function predict_image(data_jld2::JLD2.JLDFile, θx::T, θy::T, z_s::Real;
    adis = Dls / Dos
 
    # Get reference position and pixel scale from the model
-   RA_REF = model.observation.reference[1]
+   RA_REF  = model.observation.reference[1]
    DEC_REF = model.observation.reference[2]
 
    # Convert input coordinates to arcseconds if they are in RA/DEC
@@ -1537,26 +1537,27 @@ function predict_image(data_jld2::JLD2.JLDFile, θx::T, θy::T, z_s::Real;
       # Convert RA/DEC to arcseconds relative to the reference position
       θx_arcsec, θy_arcsec = AstrometricOps.gnomonic_offsets_arcsec(RA_REF, DEC_REF, θx, θy)
    elseif unit == :arcsec
-      θx_arcsec, θy_arcsec = θx, θy
+      θx_arcsec, θy_arcsec = Float64.(θx), Float64.(θy)
    else
       throw(ArgumentError("Invalid unit. Supported units are :RA_DEC and :arcsec."))
    end
 
-   # 
-   if size(θx, 1) > 1
+   # Number of observed images
+   n_obs = length(θx_arcsec)
+   if n_obs > 1
       # Get deflection at the image positions
       αx, αy = Lenses.get_deflection(best_model, θx_arcsec, θy_arcsec)
+      ψxx, ψyy, ψxy = Lenses.get_jacobian(best_model, θx_arcsec, θy_arcsec)
       
-      # Get magnification at the image positions
-      μ_obs = Lenses.get_magnification_image(best_model, θx_arcsec, θy_arcsec, adis)
-      
-      # Calculate individual image source positions
-      βx_indi = θx_arcsec - adis * αx
-      βy_indi = θy_arcsec - adis * αy
+      # Individual image source positions
+      β_ind = @. tuple(θx_arcsec - adis * αx, θy_arcsec - adis * αy)
 
-      # Calculate barycenter source position
-      βx_model = sum(βx_indi .* μ_obs.^2) / sum(μ_obs.^2)
-      βy_model = sum(βy_indi .* μ_obs.^2) / sum(μ_obs.^2)
+      # Jacobian of the lens mapping, A = I - adis * ψ_ij (ordered as xx, xy, yx, yy)
+      A = (1.0 .- adis .* ψxx, -adis .* ψxy, -adis .* ψxy, 1.0 .- adis .* ψyy)
+
+      # Weighted source position (same weights as the fit, with equal circular errors)
+      β_model, _, _ = Likelihood._weighted_position(β_ind, A, ones(n_obs), ones(n_obs), zeros(n_obs), n_obs)
+      βx_model, βy_model = β_model
    else
       αx, αy = Lenses.get_deflection(best_model, θx_arcsec, θy_arcsec)
       βx_model = θx_arcsec - adis * αx
@@ -1565,6 +1566,12 @@ function predict_image(data_jld2::JLD2.JLDFile, θx::T, θy::T, z_s::Real;
 
    # Get predicted image positions
    pred_image = Lenses.get_image(best_model, x_grid, y_grid, adis, (βx_model, βy_model))
+
+   # No image inside the field of view
+   if isempty(pred_image)
+      @warn "predict_image: no image found for source position ($βx_model, $βy_model) inside the field of view."
+      return nothing
+   end
 
    # Convert predicted image positions in (RA, DEC) if input is in (RA, DEC)
    if unit == :RA_DEC
