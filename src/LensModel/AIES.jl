@@ -140,12 +140,12 @@ function aies_runner(log_posterior::Function, seeds::Vector{Vector{Float64}}, n_
             walker = active[k]
             
             # Stretch move: sample Z ~ g(z) ∝ 1/√z on [1/a, a]
-            U     = rand(walker_rngs[k])
+            U     = rand(walker_rngs[walker])
             z     = ((a - 1) * U + 1)^2 / a
             zs[k] = z
 
             # Pick random partner from the complemetary (inactive) set
-            j = rand(walker_rngs[k], inactive)
+            j = rand(walker_rngs[walker], inactive)
 
             # Proposal: Y = X_j + Z(X_i - X_j)
             @views new_positions[:, k] .= x[:, j] + z * (x[:, walker] - x[:, j])
