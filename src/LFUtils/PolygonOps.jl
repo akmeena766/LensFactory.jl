@@ -91,7 +91,7 @@ end
 
 """
     hao_sun(point, polygon)
-Algorithm to determine if a point is in the given polygon. Taken from [sym10100477](@citet)
+Algorithm to determine if a point is in the given polygon. Taken from [2018sym10100477](@citet)
 
 # Arguments
 - `point::Vector{Float64}`: The (x, y) coordinate of the point to check
