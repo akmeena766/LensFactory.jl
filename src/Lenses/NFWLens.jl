@@ -38,12 +38,36 @@ export jacobian!
    elseif x < 1.0
       s = sqrt(-y)
       w = x^2 / (2.0 * (1.0 + s))
-      F = log((1.0 + s) / x) / s
-      return F, (F - 1.0) / (-y), (log1p(-w) + 2.0 * w * log(2.0 / x)) / s
+      l = log(2.0 / x)
+      g = (log1p(-w) + 2.0 * w * l) / s
+      F = g + l
+      return F, (F - 1.0) / (-y), g
    else
       s = sqrt(y)
       F = atan(s) / s
       return F, (1.0 - F) / y, F + log(0.5 * x)
+   end
+end
+
+
+# g(x) = F + ln(x/2) only (same expressions as in F_h_g; used by the deflection)
+@inline function g_x(x::Real)
+   y = (x - 1.0) * (x + 1.0)
+   if abs(y) < 0.05
+      F = 0.0
+      t = 1.0
+      for k in 0:13
+         F = F + t / (2.0 * k + 1.0)
+         t = - t * y
+      end
+      return F + log(0.5 * x)
+   elseif x < 1.0
+      s = sqrt(-y)
+      w = x^2 / (2.0 * (1.0 + s))
+      return (log1p(-w) + 2.0 * w * log(2.0 / x)) / s
+   else
+      s = sqrt(y)
+      return atan(s) / s + log(0.5 * x)
    end
 end
 
@@ -124,7 +148,7 @@ function deflection!(ψx::U, ψy::U, θx::S, θy::S, D_d::T, θxc::T, θyc::T, k
       return ψx, ψy
    end
 
-   _, _, g = F_h_g(dr)
+   g = g_x(dr)
    α_r = g / dr
 
    ψx_up = ψx + κs * α_r * dx / dr
@@ -151,7 +175,7 @@ function deflection!(ψx::U, ψy::U, θx::S, θy::S, D_d::T, θxc::T, θyc::T, k
             continue
          end
 
-         _, _, g = F_h_g(dr)
+         g = g_x(dr)
          α_r = g / dr
 
          ψx[i, j] = ψx[i, j] + κs * α_r * dx / dr
