@@ -41,8 +41,8 @@ k(x) = \frac{F(x) - 3 h(x)}{x^2 - 1} = \frac{(2 + x^2) F(x) - 3}{(x^2 - 1)^2},
 the Hernquist lens is given by $κ = κ_s k$, $α = 2 κ_s θ_s\, x\, h$ and $ψ = 2 κ_s θ_s^2\, g$. 
 The same two precautions as for the NFW lens apply.
 
-**Near the center.** For $x < 1$, $g(x)$ is evaluated in the form in which the cancellation between 
-$F(x)$ and $\ln(x/2)$ is done analytically, 
+**Near the center.** For $x < 1$ (outside the expansion window below), $g(x)$ is evaluated in the 
+form in which the cancellation between $F(x)$ and $\ln(x/2)$ is done analytically, 
 $g(x) = [\ln(1 - w) + 2 w \ln(2/x)] / s$ with $s = \sqrt{1 - x^2}$ and $w = x^2 / [2 (1 + s)]$.
 
 **Around the scale radius.** At $x = 1$ the convergence takes the form $0/0$ twice over. For 

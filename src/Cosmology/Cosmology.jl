@@ -588,12 +588,14 @@ end
 
 
 """
-    zs2adis(cosmology::AbstractCosmology, z_d::Real, zs::Real;
-            dC = nothing, atol = DIST_ATOL, rtol = DIST_RTOL) --> Real
+    zs2adis(cosmology::AbstractCosmology, z_d::Real, z_s::Real;
+            dC   = nothing, 
+            atol = DIST_ATOL, 
+            rtol = DIST_RTOL) --> Real
 
-Distance ratio ``a_{\\rm dis} = D_{ds}/D_s = D_A(z_d, zs) / D_A(0, zs)`` — the forward map that
-`adis2zs` inverts. The ``(1+z_s)`` factors cancel, so ``a_{\\rm dis} = D_M(z_d, zs) / D_M(0, zs)``,
-built from the radial comoving distances via ``χ(z_d, zs) = χ(zs) - χ(z_d)``. Only two 1-D
+Distance ratio ``a_{\\rm dis} = D_{ds}/D_s = D_A(z_d, z_s) / D_A(0, z_s)`` — the forward map that
+`adis2zs` inverts. The ``(1+z_s)`` factors cancel, so ``a_{\\rm dis} = D_M(z_d, z_s) / D_M(0, z_s)``,
+built from the radial comoving distances via ``χ(z_d, z_s) = χ(z_s) - χ(z_d)``. Only two 1-D
 integrals are needed, and ``χ(z_d)`` is constant for a fixed cosmology + lens redshift — pass it
 as `dC` (radial comoving distance to the lens, meters) to cut each call to a single integral.
 Valid for flat, open, and closed models and any `w`.
@@ -601,12 +603,12 @@ Valid for flat, open, and closed models and any `w`.
 # Arguments
 - `cosmology`: Cosmology object.
 - `z_d`      : Lens redshift.
-- `zs`       : Source redshift (must satisfy `zs > z_d`).
+- `z_s`      : Source redshift (must satisfy `z_s > z_d`).
 
 # Keyword Arguments
-- `dC = nothing`: Precomputed radial comoving distance ``χ(z_d)`` (meters).
-- `atol = DIST_ATOL`, 
-- `rtol = DIST_RTOL`: Quadrature tolerances.
+- `dC   = nothing`  : Precomputed radial comoving distance ``χ(z_d)`` (meters).
+- `atol = DIST_ATOL`: Absolute quadrature tolerance. 
+- `rtol = DIST_RTOL`: Relative quadrature tolerance.
 
 # Returns
 - `a_dis`    : Dimensionless distance ratio ``D_{ds}/D_s``.
