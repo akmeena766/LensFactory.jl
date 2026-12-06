@@ -23,7 +23,7 @@ and
 ```@docs
 Lenses.get_meshgrid
 Lenses.get_critical_density
-Lenses.get_potential
+Lenses.get_potential(::Lenses.AbstractLens, ::T, ::T) where T <: LensFactory.Constants.ROA
 Lenses.get_deflection
 Lenses.get_deformation
 Lenses.get_jacobian
