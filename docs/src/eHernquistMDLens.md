@@ -62,23 +62,85 @@ where $∂_z G$ and $∂_z w$ are the same as for the eNFWMD lens, and we used
 ${\rm d}(a^2 h) / {\rm d}(a^2) = k / 2$. The convergence is $κ = κ_s k(a)$, as given above.
 
 ## Numerical evaluation
-The functions $F$, $h$, $g$ and $k$ are evaluated as described for the [Hernquist lens](@ref), the 
-bracket $G$ in the form given for the eNFWMD lens, and the two foci of the ellipses, $z = ±e$, are 
-treated in the same way (linear interpolation within a distance of $10^{-4} e$).
+The functions $F$, $h$ and $k$ are evaluated as described for the [Hernquist lens](@ref), and the 
+bracket $G$ in the form given for the [Elliptical NFW Mass Distribution (eNFWMD) lens](@ref), 
+$G = w F(a) + \ln(a/2) - \ln[1 - (1 - w)/2]$ with $1 - w = (1 - w^2)/(1 + w)$. In addition, the 
+closed-form solution is evaluated as follows.
 
-The closed-form deflection angle agrees with the numerical evaluation of the general 
-one-dimensional integrals for elliptical mass distributions 
-[1990AA....231...19S, 2001astro.ph..2341K](@cite) to a relative accuracy of $∼ 10^{-11}$, and the 
-closed-form Jacobian is consistent with the derivatives of the deflection angle to $∼ 10^{-10}$.
+**Around the foci.** At the two foci of the ellipses, $z = ±e$, the closed-form expressions take the 
+form $0/0$, and here twice, because of the factor $(z^2 - e^2)^2$; the lens itself is perfectly 
+regular there. As for the eNFWMD lens, with $s = \sqrt{1 - a^2}$ the bracket factorizes as 
+$G = (w - s)\, \hat{G}$, $\hat{G} = F(a) - φ(u)/(1 + s)$, with $u = (w - s)/(1 + s)$ and 
+$φ(u) = \ln(1 + u)/u$. Using $w - s = a^2 (z^2 - e^2) / [z^2 (w + s)]$ in both terms of the 
+deflection angle, both factors $z^2 - e^2$ cancel analytically, and
+```math
+\begin{equation*}
+\tilde{α}_1 - i\, \tilde{α}_2 = 2 κ_s\, q\, \frac{a^2\, Q}{z\, (w + s)^2},
+\end{equation*}
+```
+```math
+\begin{equation*}
+Q = 1 + \left[ a^2 h(a) - 1 \right] (w + 2 s) + 2 F(a)\, (w + s) - \frac{2 (w + s)}{1 + s} 
+    - \frac{2 (1 - w^2)\, χ(u)}{(1 + s)^2}, \qquad
+χ(u) = \frac{1 - φ(u)}{u}.
+\end{equation*}
+```
+This form is exact and regular at the foci. It does not depend on the sign of $s$ and remains valid 
+outside the ellipse $a = 1$, where $s = i \sqrt{a^2 - 1}$ is imaginary. Its derivative gives the 
+shear,
+```math
+\begin{equation*}
+γ_1 - i γ_2 = 2 κ_s\, q \left[ \frac{∂_z a^2\, Q + a^2\, ∂_z Q}{z\, (w + s)^2} 
+              - \frac{a^2\, Q}{z\, (w + s)^2} \left( \frac{1}{z} + \frac{2 (∂_z w + ∂_z s)}{w + s} \right) \right],
+\end{equation*}
+```
+```math
+\begin{equation*}
+\begin{split}
+∂_z Q = {} & \frac{k(a)}{2}\, ∂_z a^2\, (w + 2 s) + \left[ a^2 h(a) - 1 \right] (∂_z w + 2 ∂_z s) 
+             + \frac{h(a) - F(a)}{a^2}\, ∂_z a^2\, (w + s) + 2 F(a)\, (∂_z w + ∂_z s) \\
+           & - \frac{2 \left[ ∂_z w\, (1 + s) + ∂_z s\, (1 - w) \right]}{(1 + s)^2} 
+             + \frac{2 \left[ 2 w\, ∂_z w\, χ(u) - (1 - w^2)\, χ'(u)\, ∂_z u \right]}{(1 + s)^2} 
+             + \frac{4 (1 - w^2)\, χ(u)\, ∂_z s}{(1 + s)^3},
+\end{split}
+\end{equation*}
+```
+with $∂_z s = - ∂_z a^2 / (2 s)$ and $∂_z u = [∂_z w\, (1 + s) - ∂_z s\, (1 + w)] / (1 + s)^2$; 
+$χ(u)$ and $χ'(u)$ are evaluated with their Taylor series for $|u| < 0.1$.
+
+**Choice of the form.** The deflection angle is evaluated with the regularized form for $a^2 < 2$ 
+and with the closed form outside. Because $∂_z s$ diverges at $a = 1$, the Jacobian is evaluated 
+with the regularized form for $a^2 < 2$ except in the band $|1 - a^2| \le σ_0$ with 
+$σ_0 = \min(0.05, q^6)$, and with the closed form in this band and for $a^2 \ge 2$. The band never 
+contains a focus (the foci lie at $1 - a^2 = q^2$).
+
+**At the center.** The potential and the deflection angle vanish, whereas the convergence diverges 
+logarithmically. `LensFactory` returns $ψ = 0$, $\pmb{α} = 0$ and $ψ_{xx} = ψ_{yy} = ∞$ at 
+$\pmb{θ} = \pmb{θ}_c$.
+
+The closed-form solution agrees with a 256-bit evaluation of the general one-dimensional integrals 
+for elliptical mass distributions [1990AA....231...19S, 2001astro.ph..2341K](@cite) to $∼ 10^{-27}$, 
+i.e., it is exact. The double-precision implementation of the deflection angle and the Jacobian does 
+not require any quadrature. Its relative error is $\lesssim 10^{-14}$ for the deflection angle and 
+$\lesssim 10^{-13}$ for the Jacobian at generic points, $\lesssim 3 × 10^{-13}$ at and around the foci, 
+and $∼ 10^{-16}$ close to the center. The only exception is a small region near the ends of the major 
+axis at large ellipticity, around the ellipse $a = 1$, which there passes close to the foci (at a 
+distance $≈ q^2/2$): the error of the Jacobian rises to $∼ 6 × 10^{-12}$ for $ϵ = 0.6$, 
+$∼ 5 × 10^{-10}$ for $ϵ = 0.82$ and $∼ 8 × 10^{-9}$ for $ϵ = 0.9$, and that of the deflection angle 
+to $\lesssim 3 × 10^{-12}$.
 
 ## Lens potential
 No closed form is used for the lens potential, which is evaluated from the one-dimensional integral
 ```math
 \begin{equation*}
-ψ(\pmb{θ}) = κ_s θ_s^2 \int_0^1 \frac{ξ^2(u)\, h(ξ(u))}{u \sqrt{1 - (1 - q^2) u}}\, {\rm d}u, \qquad
+ψ(\pmb{θ}) = κ_s θ_s^2 \int_0^1 \frac{ξ^2(u)\, h(ξ(u))}{u \sqrt{1 - (1 - q^2) u}}\, {\rm d}u
+           = κ_s θ_s^2 \int_0^1 \frac{4\, ξ^2(t^4)\, h(ξ(t^4))}{t \sqrt{1 - (1 - q^2) t^4}}\, {\rm d}t, \qquad
 ξ^2(u) = u \left[ \tilde{θ}_1^2 + \frac{\tilde{θ}_2^2}{1 - (1 - q^2) u} \right].
 \end{equation*}
 ```
+The substitution $u = t^4$ removes the logarithmic singularity of the integrand at $u = 0$ (where 
+$h(ξ) ∼ \ln(2/ξ)$); the integral is evaluated by adaptive Gauss-Kronrod quadrature with a relative 
+tolerance of $10^{-12}$.
 
 In `LensFactory`, to define an eHernquistMD lens, the user needs to specify seven parameters: its 
 position in the image plane ($x_c,~y_c$), its total mass ($M$), the scale radius 
