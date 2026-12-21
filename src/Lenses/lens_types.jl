@@ -1127,8 +1127,7 @@ end
 
 
 """
-    init_MultiPJELens(; n::Int64 = NaN, 
-                        x_c::Vector{<:Real}, 
+    init_MultiPJELens(; x_c::Vector{<:Real}, 
                         y_c::Vector{<:Real}, 
                         v_d::Vector{<:Real}, 
                         x_s::Vector{<:Real}, 
@@ -1138,7 +1137,6 @@ end
 Initialize a Multi-component PJE lens with the given parameters.
 
 # Keyword Arguments
-- `n`  : Number of components.
 - `x_c`: Vector of x-coordinates (in ``\\rm \\mathbf{arcseconds}``).
 - `y_c`: Vector of y-coordinates (in ``\\rm \\mathbf{arcseconds}``).
 - `v_d`: Vector of velocity dispersions (in ``\\rm \\mathbf{km/s}``).
