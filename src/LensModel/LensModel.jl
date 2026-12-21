@@ -1496,7 +1496,7 @@ then predict the counter-image positions, magnifications and time delays.
 """
 function predict_image(data_jld2::JLD2.JLDFile, θx::Union{Real, Vector{<:Real}}, θy::Union{Real, Vector{<:Real}}, z_s::Real; 
                        unit::Symbol  = :RA_DEC,
-                       burn_in::Real = 0.2) where T <: Union{Real, Vector{<:Real}}
+                       burn_in::Real = 0.2)
    # Check if the input coordinates are of the same size
    if size(θx) != size(θy)
       throw(ArgumentError("Input coordinates must be of the same size."))
@@ -1575,7 +1575,7 @@ function predict_image(data_jld2::JLD2.JLDFile, θx::Union{Real, Vector{<:Real}}
 
    # Convert predicted image positions in (RA, DEC) if input is in (RA, DEC)
    if unit == :RA_DEC
-      pred_image_RADEC = AstrometricOps.gnomonic_offsets_radec(RA_REF, DEC_REF, first.(pred_image), last.(pred_image))
+      ra_img, dec_img = AstrometricOps.gnomonic_offsets_radec(RA_REF, DEC_REF, first.(pred_image), last.(pred_image))
    end
 
    # Get magnification at image positions
@@ -1587,7 +1587,7 @@ function predict_image(data_jld2::JLD2.JLDFile, θx::Union{Real, Vector{<:Real}}
 
    # Stack image position, mu and time delay and sort based on time delay
    if unit == :RA_DEC
-      sorted_images = sortslices([pred_image_RADEC pred_image_RADEC mu td], dims=1, by=x->x[4])
+      sorted_images = sortslices([ra_img dec_img mu td], dims=1, by=x->x[4])
    elseif unit == :arcsec
       sorted_images = sortslices([first.(pred_image) last.(pred_image) mu td], dims=1, by=x->x[4])
    end
