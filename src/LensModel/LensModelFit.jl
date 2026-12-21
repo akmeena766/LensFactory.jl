@@ -107,6 +107,8 @@ function log_likelihood(model::ModelConfig, θ::Vector{<:Real}, param_ref::Dict{
          logL = logL + logL_td
       end
    elseif scheme == :ImagePlane_fast
+      throw(ArgumentError("The :ImagePlane scheme is not implemented yet; use :SourcePlane or :ImagePlane_fast."))
+      
       # Deflection and deformation tensor at the observed image positions
       αx_all, αy_all = LensModelUtils.lens_quantities_def(model, lens_model)
       A_all          = LensModelUtils.lens_quantities_jac(model, lens_model)
