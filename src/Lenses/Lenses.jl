@@ -667,13 +667,14 @@ end
 
 
 """
-    get_magnification_source(lens::AbstractLens, θx::T, θy::T, 
-                             adis::Real; 
+    get_magnification_source(lens::AbstractLens, θx::T, θy::T, adis::Real; 
                              rays_per_pixel::Int64 = 1) where T <: Matrix{<:Real} --> Matrix{<:Real}
 Calculates the magnification map in source plane using inverse ray shooting (IRS) for a given 
 lens model. The number of average rays per pixel can be specified using the `rays_per_pixel` 
-keyword argument. **This function is not optimized for speed and is only intended to visualize 
-the magnification map.**
+keyword argument. Rays are drawn uniformly over the full footprint of the image-plane pixels; in 
+the outer half pixel, where the deflection is not sampled, it is taken from the nearest edge of 
+the grid. **This function is not optimized for speed and is only intended to visualize the 
+magnification map.**
 
 # Arguments
 - `lens`: Lens model.
@@ -685,7 +686,7 @@ the magnification map.**
 - `rays_per_pixel = 1`: Average number of rays per pixel.
 
 # Returns
-- `μ`   : Magnification map in source plane.
+- `μ` : Magnification map in source plane.
 """
 function get_magnification_source(lens::AbstractLens, θx::T, θy::T, adis::Real; 
                                   rays_per_pixel::Int64 = 1) where T <: Matrix{<:Real}
@@ -700,6 +701,12 @@ function get_magnification_source(lens::AbstractLens, θx::T, θy::T, adis::Real
    # Area per pixel in the image plane
    area_per_ray = 1.0 / rays_per_pixel
 
+   # Rays are drawn over the full footprint of the nx × ny pixels, [0.5, nx + 0.5) × [0.5, ny + 0.5),
+   # so that their total area (nx * ny pixels) matches area_per_ray. The deflection is only known
+   # between the outermost nodes, so in the outer half pixel it is taken from the nearest edge.
+   x_max = prevfloat(Float64(nx))
+   y_max = prevfloat(Float64(ny))
+
    # Initialize an empty source plane magnification map
    μ_source = zero(θx)
 
@@ -712,18 +719,22 @@ function get_magnification_source(lens::AbstractLens, θx::T, θy::T, adis::Real
       @inbounds  for _ in ax1
          # Generate random values and scale with explicit SIMD vectorization
          @simd for k in 1:rays_per_pixel
-            rand_x[k] = 1.0 + rand(Float64) * (nx - 1.0)
-            rand_y[k] = 1.0 + rand(Float64) * (ny - 1.0)
+            rand_x[k] = 0.5 + rand(Float64) * nx
+            rand_y[k] = 0.5 + rand(Float64) * ny
          end
 
          for k in 1:rays_per_pixel
-            # Interpolated deflection valies
-            ψx_interp = PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], ψx)
-            ψy_interp = PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], ψy)
+            # Interpolated deflection values (clamped to the node range)
+            xk = clamp(rand_x[k], 1.0, x_max)
+            yk = clamp(rand_y[k], 1.0, y_max)
 
-            # Get the source plane position
-            βx = PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], θx) - adis * ψx_interp
-            βy = PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], θy) - adis * ψy_interp
+            # Deflection (using bilinear interpolation)
+            ψx_interp = PolygonOps.bilinear_interpolation(xk, yk, ψx)
+            ψy_interp = PolygonOps.bilinear_interpolation(xk, yk, ψy)
+
+            # Get the source plane position (θ is linear on the grid, so it is exact everywhere)
+            βx = θx[1, 1] + (rand_x[k] - 1.0) * pixel_hx - adis * ψx_interp
+            βy = θy[1, 1] + (rand_y[k] - 1.0) * pixel_hy - adis * ψy_interp
 
             # Get the corresponding pixel values
             βx_p = _to_pixel((βx - θx[1, 1]) / pixel_hx + 1)
@@ -738,7 +749,6 @@ function get_magnification_source(lens::AbstractLens, θx::T, θy::T, adis::Real
    end
    return μ_source
 end
-
 
 """
     get_image(lens::AbstractLens, θx::T, θy::T, adis::Real, β::NTuple{2, Real};

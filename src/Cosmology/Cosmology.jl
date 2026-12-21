@@ -694,7 +694,7 @@ function adis2zs(cosmology::AbstractCosmology, z_d::Real, adis::Real;
          z_u = z_m
       end
    end
-   error("Failed to converge after $max_iter iterations.")
+   error("Failed to converge after $(iterations) iterations.")
 end
 
 end
