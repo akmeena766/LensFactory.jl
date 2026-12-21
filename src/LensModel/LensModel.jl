@@ -1469,9 +1469,9 @@ end
 
 
 """
-    predict_image(jld2_file::JLD2.JLDFile, θx::T, θy::T, z_s::Real; 
-                  unit::Symbol     = :RA_DEC,
-                  burn_in::Real = 0.2) where T <: Union{Real, Vector{<:Real}}
+    predict_image(jld2_file::JLD2.JLDFile, θx::Union{Real, Vector{<:Real}}, θy::Union{Real, Vector{<:Real}}, z_s::Real; 
+                  unit::Symbol  = :RA_DEC,
+                  burn_in::Real = 0.2)
 Predict counter-image positions, magnifications and time delays based on the best-fit lens model.
 The function can take either a single observed image or multiple observed images of the same system.
 If multiple images are provided then the function will calculate the barycentric source position and
@@ -1494,8 +1494,8 @@ then predict the counter-image positions, magnifications and time delays.
    The table is sorted based on the time delay and at the end also contains the best-fit model 
    predicted source position.
 """
-function predict_image(data_jld2::JLD2.JLDFile, θx::T, θy::T, z_s::Real; 
-                       unit::Symbol     = :RA_DEC,
+function predict_image(data_jld2::JLD2.JLDFile, θx::Union{Real, Vector{<:Real}}, θy::Union{Real, Vector{<:Real}}, z_s::Real; 
+                       unit::Symbol  = :RA_DEC,
                        burn_in::Real = 0.2) where T <: Union{Real, Vector{<:Real}}
    # Check if the input coordinates are of the same size
    if size(θx) != size(θy)
@@ -1546,7 +1546,7 @@ function predict_image(data_jld2::JLD2.JLDFile, θx::T, θy::T, z_s::Real;
    n_obs = length(θx_arcsec)
    if n_obs > 1
       # Get deflection at the image positions
-      αx, αy = Lenses.get_deflection(best_model, θx_arcsec, θy_arcsec)
+      αx, αy        = Lenses.get_deflection(best_model, θx_arcsec, θy_arcsec)
       ψxx, ψyy, ψxy = Lenses.get_jacobian(best_model, θx_arcsec, θy_arcsec)
       
       # Individual image source positions
@@ -1587,7 +1587,7 @@ function predict_image(data_jld2::JLD2.JLDFile, θx::T, θy::T, z_s::Real;
 
    # Stack image position, mu and time delay and sort based on time delay
    if unit == :RA_DEC
-      sorted_images = sortslices([first.(pred_image_RADEC) last.(pred_image_RADEC) mu td], dims=1, by=x->x[4])
+      sorted_images = sortslices([pred_image_RADEC pred_image_RADEC mu td], dims=1, by=x->x[4])
    elseif unit == :arcsec
       sorted_images = sortslices([first.(pred_image) last.(pred_image) mu td], dims=1, by=x->x[4])
    end
