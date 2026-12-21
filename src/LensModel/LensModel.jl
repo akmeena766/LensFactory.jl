@@ -1469,7 +1469,7 @@ end
 
 
 """
-    predict_image(jld2_file::JLD2.JLDFile, θx::Union{Real, Vector{<:Real}}, θy::Union{Real, Vector{<:Real}}, z_s::Real; 
+    predict_image(data_jld2::JLD2.JLDFile, θx::Union{Real, Vector{<:Real}}, θy::Union{Real, Vector{<:Real}}, z_s::Real; 
                   unit::Symbol  = :RA_DEC,
                   burn_in::Real = 0.2)
 Predict counter-image positions, magnifications and time delays based on the best-fit lens model.
