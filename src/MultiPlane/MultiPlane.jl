@@ -267,8 +267,7 @@ end
 
 """
     get_potential(cosmology::Cosmology.AbstractCosmology, 
-                  lens::Lenses.AbstractLens, 
-                  θx::T, θy::T, z_s::Real) where T <: ROA
+                  lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real) where T <: ROA
 Calculate potential at the given angular coordinate(s) for a given multi-plane lens system with 
 cosmology and source redshift. The function is designed to handle both single coordinate and array 
 of coordinates as input via multiple dispatch, depending on the type of `T (ROA or Real)`. 
@@ -328,8 +327,7 @@ end
 
 """
     get_deflection(cosmology::Cosmology.AbstractCosmology, 
-                   lens::Lenses.AbstractLens, 
-                   θx::T, θy::T, z_s::Real) where T <: Real
+                   lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real) where T <: Real
 """
 function get_deflection(cosmology::Cosmology.AbstractCosmology, lens::Lenses.AbstractLens, θx::Real, θy::Real, z_s::Real)
    # Get distance and distance ratios
@@ -400,8 +398,7 @@ end
 
 """
     get_jacobian(cosmology::Cosmology.AbstractCosmology, 
-                 lens::Lenses.AbstractLens, 
-                 θx::T, θy::T, z_s::Real) where T <: Real
+                 lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real) where T <: Real
 """
 function get_jacobian(cosmology::Cosmology.AbstractCosmology, lens::Lenses.AbstractLens, θx::Real, θy::Real, z_s::Real)
    # Get distance and distance ratios
@@ -488,8 +485,7 @@ end
 
 """
     get_time_delay(cosmology::Cosmology.AbstractCosmology, 
-                   lens::Lenses.AbstractLens, 
-                   θx::T, θy::T, z_s::Real, β::NTuple{2, <:Real}) where T <: Real
+                   lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real, β::NTuple{2, <:Real}) where T <: Real
 """
 function get_time_delay(cosmology::Cosmology.AbstractCosmology, lens::Lenses.AbstractLens, θx::Real, θy::Real, z_s::Real, β::NTuple{2, Real})
    # Get distance matrix
@@ -583,8 +579,7 @@ end
 
 """
     get_magnification_image(cosmology::Cosmology.AbstractCosmology, 
-                            lens::Lenses.AbstractLens, 
-                            θx::T, θy::T, z_s::Real) where T <: Real
+                            lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real) where T <: Real
 Calculate magnification at the given angular coordinate(s) in the image plane for a given 
 multi-plane lens system with cosmology and source redshift. The function is designed to handle both 
 single coordinate and array of coordinates as input via multiple dispatch, depending on the type 
@@ -611,13 +606,14 @@ end
 
 """
     get_magnification_source(cosmology::Cosmology.AbstractCosmology, 
-                             lens::Lenses.AbstractLens, 
-                             θx::T, θy::T, z_s::Real; 
+                             lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real; 
                              rays_per_pixel::Int64=1) where T <: Matrix{<:Real}
 Calculate magnification map in the source plane for a given multi-plane lens system with cosmology 
 and source redshift. The function uses a ray-shooting method to compute the magnification map in the
 source plane. The `rays_per_pixel` parameter controls the number of rays to shoot per pixel in the 
 image plane, which can be increased for higher accuracy at the cost of increased computation time.
+Rays are drawn uniformly over the full footprint of the image-plane pixels; in the outer half pixel,
+where the deflection is not sampled, it is taken from the nearest edge of the grid.
 
 # Arguments
 - `cosmology::Cosmology.AbstractCosmology`: Cosmology model.
@@ -644,6 +640,12 @@ function get_magnification_source(cosmology::Cosmology.AbstractCosmology, lens::
    # Area per pixel in the image plane
    area_per_ray = 1.0 / rays_per_pixel
 
+   # Rays are drawn over the full footprint of the nx × ny pixels, [0.5, nx + 0.5) × [0.5, ny + 0.5),
+   # so that their total area (nx * ny pixels) matches area_per_ray. The deflection is only known
+   # between the outermost nodes, so in the outer half pixel it is taken from the nearest edge.
+   x_max = prevfloat(Float64(nx))
+   y_max = prevfloat(Float64(ny))
+
    # Initialize an empty source plane magnification map
    μ_source = zero(θx)
 
@@ -651,13 +653,17 @@ function get_magnification_source(cosmology::Cosmology.AbstractCosmology, lens::
    @inbounds for _ in ax2
       @inbounds  for _ in ax1
          # Draw random pixel numbers equal to rays_per_pixel
-         rand_x = 1.0 .+ rand(Float64, rays_per_pixel) .* (nx - 1.0)
-         rand_y = 1.0 .+ rand(Float64, rays_per_pixel) .* (ny - 1.0)
+         rand_x = 0.5 .+ rand(Float64, rays_per_pixel) .* nx
+         rand_y = 0.5 .+ rand(Float64, rays_per_pixel) .* ny
 
          for k in 1:rays_per_pixel
-            # Get the source plane position
-            βx = PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], θx) - PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], ψx)
-            βy = PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], θy) - PolygonOps.bilinear_interpolation(rand_x[k], rand_y[k], ψy)
+            # Deflection interpolated at the position clamped to the node range
+            xk = clamp(rand_x[k], 1.0, x_max)
+            yk = clamp(rand_y[k], 1.0, y_max)
+
+            # Get the source plane position (θ is linear on the grid, so it is exact everywhere)
+            βx = θx[1, 1] + (rand_x[k] - 1.0) * pixel_hx - PolygonOps.bilinear_interpolation(xk, yk, ψx)
+            βy = θy[1, 1] + (rand_y[k] - 1.0) * pixel_hy - PolygonOps.bilinear_interpolation(xk, yk, ψy)
 
             # Get the corresponding pixel values
             βx_p = Lenses._to_pixel((βx - θx[1, 1]) / pixel_hx + 1)
@@ -676,8 +682,7 @@ end
 
 """
     get_image(cosmology::Cosmology.AbstractCosmology, 
-              lens::Lenses.AbstractLens, 
-              θx::T, θy::T, z_s::Real, β::NTuple{2, Real};
+              lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real, β::NTuple{2, Real};
               method::Symbol   = :contour,
               tol_images::Real = 1.0E-8,
               tol_refine::Real = 1.0E-3,
@@ -773,8 +778,7 @@ end
 
 """
     get_image(cosmology::Cosmology.AbstractCosmology, 
-              lens::Lenses.AbstractLens, 
-              θx::T, θy::T, z_s::Real, β::T) where T <: Matrix{<:Real}
+              lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real, β::T) where T <: Matrix{<:Real}
 Calculate image plane map for a given extended source in the source plane for a given multi-plane lens 
 system with cosmology and source redshift.
 
@@ -833,8 +837,7 @@ end
 
 """
     get_critical_curve(cosmology::Cosmology.AbstractCosmology, 
-                       lens::Lenses.AbstractLens, 
-                       θx::T, θy::T, z_s::Real) where T <: Matrix{<:Real}
+                       lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real) where T <: Matrix{<:Real}
 Calculate critical curves in the image plane for a given multi-plane lens system with cosmology and
 source redshift. The function uses a contour-finding method to compute the critical curves by 
 finding ``det(A) = 0`` contours in the image plane, where ``A`` is the jacobian matrix of the lens 
@@ -866,8 +869,7 @@ end
 
 """
     get_caustic(cosmology::Cosmology.AbstractCosmology, 
-                lens::Lenses.AbstractLens, 
-                θx::T, θy::T, z_s::Real) where T <: Matrix{<:Real}
+                lens::Lenses.AbstractLens, θx::T, θy::T, z_s::Real) where T <: Matrix{<:Real}
 Calculate caustics in the source plane for a given multi-plane lens system with cosmology and source
 redshift. The function first computes the critical curves in the image plane and then maps them to 
 the source plane using the lens equation to obtain the caustics.
