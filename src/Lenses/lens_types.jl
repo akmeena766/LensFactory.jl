@@ -991,20 +991,23 @@ function init_EinastoLens(cosmology::Cosmology.AbstractCosmology, z_d::Real; x_c
 end
 
 
+# --------------------------------------------------------------------------------------------------
+# Multi-compoent lens models
+# --------------------------------------------------------------------------------------------------
 """
-    init_MultiPlummerLens(D_d::Real = NaN, 
-                          x_c  = Vector{<:Real}, 
-                          y_c  = Vector{<:Real}, 
-                          mass = Vector{<:Real}, 
-                          x_s  = Vector{<:Real})
+    init_MultiPlummerLens(; D_d::Real = NaN, 
+                            x_c::Vector{<:Real}, 
+                            y_c::Vector{<:Real}, 
+                            mass::Vector{<:Real}, 
+                            x_s::Vector{<:Real})
 Initialize a Multi-component Plummer lens with the given parameters.
 
 # Keyword Arguments
-- `D_d::Real = NaN`: Angular diameter distance to the lens (in ``\\rm \\mathbf{arcseconds}``).
-- `x_c = Vector{<:Real}()`: Vector of x-coordinates (in ``\\rm \\mathbf{arcseconds}``).
-- `y_c = Vector{<:Real}()`: Vector of y-coordinates (in ``\\rm \\mathbf{arcseconds}``).
-- `mass= Vector{<:Real}()`: Vector of masses (in ``\\rm \\mathbf{M_\\odot}``).
-- `x_s = Vector{<:Real}()`: Vector of scale radii (in ``\\rm \\mathbf{arcseconds}``).
+- `D_d` : Angular diameter distance to the lens (in ``\\rm \\mathbf{meters}``).
+- `x_c` : Vector of x-coordinates (in ``\\rm \\mathbf{arcseconds}``).
+- `y_c` : Vector of y-coordinates (in ``\\rm \\mathbf{arcseconds}``).
+- `mass`: Vector of masses (in ``\\rm \\mathbf{M_\\odot}``).
+- `x_s` : Vector of scale radii (in ``\\rm \\mathbf{arcseconds}``).
 """
 struct init_MultiPlummerLens{T<:Real} <: AbstractLens
    _lens_::Symbol
@@ -1015,7 +1018,11 @@ struct init_MultiPlummerLens{T<:Real} <: AbstractLens
    mass::Vector{T}
    x_s::Vector{T}
 end
-function init_MultiPlummerLens(; D_d::Real=NaN, x_c=Vector{<:Real}(), y_c=Vector{<:Real}(), mass=Vector{<:Real}(), x_s=Vector{<:Real}())
+function init_MultiPlummerLens(; D_d::Real = NaN, 
+                                 x_c::Vector{<:Real}, 
+                                 y_c::Vector{<:Real}, 
+                                 mass::Vector{<:Real}, 
+                                 x_s::Vector{<:Real})
    if !(length(x_c) == length(y_c) == length(mass) == length(x_s))
       throw(ArgumentError("x_c, y_c, mass, and x_s must all have the same length (one entry per component); 
             got $(length(x_c)), $(length(y_c)), $(length(mass)), $(length(x_s))."))
@@ -1034,19 +1041,19 @@ end
 
 
 """
-    init_MultiGaussianLens(D_d::Real = NaN, 
-                           x_c  = Vector{<:Real}, 
-                           y_c  = Vector{<:Real}, 
-                           mass = Vector{<:Real}, 
-                           x_s  = Vector{<:Real})
+    init_MultiGaussianLens(; D_d::Real = NaN, 
+                             x_c::Vector{<:Real}, 
+                             y_c::Vector{<:Real}, 
+                             mass::Vector{<:Real}, 
+                             x_s::Vector{<:Real})
 Initialize a Multi-component Gaussian lens with the given parameters.
 
 # Keyword Arguments
-- `D_d = NaN`: Angular diameter distance to the lens (in ``\\rm \\mathbf{arcseconds}``).
-- `x_c = Vector{<:Real}()`: Vector of x-coordinates (in ``\\rm \\mathbf{arcseconds}``).
-- `y_c = Vector{<:Real}()`: Vector of y-coordinates (in ``\\rm \\mathbf{arcseconds}``).
-- `mass= Vector{<:Real}()`: Vector of masses (in ``\\rm \\mathbf{M_\\odot}``).
-- `x_s = Vector{<:Real}()`: Vector of scale radii (in ``\\rm \\mathbf{arcseconds}``).
+- `D_d` : Angular diameter distance to the lens (in ``\\rm \\mathbf{meters}``).
+- `x_c` : Vector of x-coordinates (in ``\\rm \\mathbf{arcseconds}``).
+- `y_c` : Vector of y-coordinates (in ``\\rm \\mathbf{arcseconds}``).
+- `mass`: Vector of masses (in ``\\rm \\mathbf{M_\\odot}``).
+- `x_s` : Vector of scale radii (in ``\\rm \\mathbf{arcseconds}``).
 """
 struct init_MultiGaussianLens{T<:Real} <: AbstractLens
    _lens_::Symbol
@@ -1057,7 +1064,11 @@ struct init_MultiGaussianLens{T<:Real} <: AbstractLens
    mass::Vector{T}
    x_s::Vector{T}
 end
-function init_MultiGaussianLens(; D_d::Real=NaN, x_c=Vector{<:Real}(), y_c=Vector{<:Real}(), mass=Vector{<:Real}(), x_s=Vector{<:Real}())
+function init_MultiGaussianLens(; D_d::Real = NaN, 
+                                  x_c::Vector{<:Real}, 
+                                  y_c::Vector{<:Real}, 
+                                  mass::Vector{<:Real}, 
+                                  x_s::Vector{<:Real})
    if !(length(x_c) == length(y_c) == length(mass) == length(x_s))
       throw(ArgumentError("x_c, y_c, mass, and x_s must all have the same length (one entry per component); 
             got $(length(x_c)), $(length(y_c)), $(length(mass)), $(length(x_s))."))
@@ -1116,25 +1127,25 @@ end
 
 
 """
-    init_MultiPJELens(n::Int64 = NaN, 
-                      x_c = Vector{<:Real}, 
-                      y_c = Vector{<:Real}, 
-                      v_d = Vector{<:Real}, 
-                      x_s = Vector{<:Real}, 
-                      x_t = Vector{<:Real}, 
-                      eps = Vector{<:Real}, 
-                      pa  = Vector{<:Real})
+    init_MultiPJELens(; n::Int64 = NaN, 
+                        x_c::Vector{<:Real}, 
+                        y_c::Vector{<:Real}, 
+                        v_d::Vector{<:Real}, 
+                        x_s::Vector{<:Real}, 
+                        x_t::Vector{<:Real}, 
+                        eps::Vector{<:Real}, 
+                        pa::Vector{<:Real})
 Initialize a Multi-component PJE lens with the given parameters.
 
 # Keyword Arguments
-- `n::Int64 = NaN`: Number of components.
-- `x_c = Vector{<:Real}()`: Vector of x-coordinates (in ``\\rm \\mathbf{arcseconds}``).
-- `y_c = Vector{<:Real}()`: Vector of y-coordinates (in ``\\rm \\mathbf{arcseconds}``).
-- `v_d = Vector{<:Real}()`: Vector of velocity dispersions (in ``\\rm \\mathbf{km/s}``).
-- `x_s = Vector{<:Real}()`: Vector of scale radii (in ``\\rm \\mathbf{arcseconds}``).
-- `x_t = Vector{<:Real}()`: Vector of tidal radii (in ``\\rm \\mathbf{arcseconds}``).
-- `eps = Vector{<:Real}()`: Vector of ellipticities.
-- `pa = Vector{<:Real}()`: Vector of position angles (in ``\\rm \\mathbf{deg}``).
+- `n`  : Number of components.
+- `x_c`: Vector of x-coordinates (in ``\\rm \\mathbf{arcseconds}``).
+- `y_c`: Vector of y-coordinates (in ``\\rm \\mathbf{arcseconds}``).
+- `v_d`: Vector of velocity dispersions (in ``\\rm \\mathbf{km/s}``).
+- `x_s`: Vector of scale radii (in ``\\rm \\mathbf{arcseconds}``).
+- `x_t`: Vector of tidal radii (in ``\\rm \\mathbf{arcseconds}``).
+- `eps`: Vector of ellipticities.
+- `pa` : Vector of position angles (in ``\\rm \\mathbf{deg}``).
 """
 struct init_MultiPJELens{T<:Real} <: AbstractLens
    _lens_::Symbol
@@ -1147,7 +1158,13 @@ struct init_MultiPJELens{T<:Real} <: AbstractLens
    eps::Vector{T}
    pa::Vector{T}
 end
-function init_MultiPJELens(; x_c = Vector{<:Real}(), y_c = Vector{<:Real}(), v_d = Vector{<:Real}(), x_s = Vector{<:Real}(), x_t = Vector{<:Real}(), eps = Vector{<:Real}(), pa = Vector{<:Real}())
+function init_MultiPJELens(; x_c::Vector{<:Real}, 
+                             y_c::Vector{<:Real}, 
+                             v_d::Vector{<:Real}, 
+                             x_s::Vector{<:Real}, 
+                             x_t::Vector{<:Real}, 
+                             eps::Vector{<:Real}, 
+                             pa::Vector{<:Real})
    if !(length(x_c) == length(y_c) == length(v_d) == length(x_s) == length(x_t) == length(eps) == length(pa))
       throw(ArgumentError("x_c, y_c, v_d, x_s, x_t, eps, and pa must all have the same length 
                            (one entry per component); got $(length(x_c)), $(length(y_c)), 
